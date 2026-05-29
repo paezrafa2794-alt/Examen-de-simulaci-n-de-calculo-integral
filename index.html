@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulacro — Cálculo Integral II</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson:      #8B1A2B;
+    --crimson-deep: #5C0E1B;
+    --crimson-soft: #B5293E;
+    --crimson-pale: #F5DDE1;
+    --cream:        #FDFAF6;
+    --ivory:        #F8F3EC;
+    --warm-white:   #FFFFFF;
+    --ink:          #1A1008;
+    --ink-mid:      #3D2B1F;
+    --ink-light:    #6B4F40;
+    --border:       #D4A8B0;
+    --gold:         #B8962E;
+    --gold-light:   #E8C96D;
+    --correct-bg:   #EBF7EC;
+    --correct:      #1A6B2E;
+    --wrong-bg:     #FDECEE;
+    --wrong:        #8B1A2B;
+    --neutral-bg:   #F2EDE6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Crimson Pro', Georgia, serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ═══ HEADER ══════════════════════════════════════════════════ */
+  header {
+    background: var(--crimson-deep);
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .header-border-top {
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+  }
+
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 44px 40px 36px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .header-ornament {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background-image:
+      radial-gradient(circle at 80% 20%, rgba(184,150,46,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 10% 80%, rgba(184,150,46,0.06) 0%, transparent 40%);
+    pointer-events: none;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    opacity: 0.85;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(26px, 5vw, 42px);
+    font-weight: 700;
+    color: var(--warm-white);
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+  }
+
+  h1 em {
+    color: var(--gold-light);
+    font-style: italic;
+  }
+
+  .header-subtitle {
+    margin-top: 10px;
+    font-size: 16px;
+    color: rgba(255,255,255,0.65);
+    font-style: italic;
+    letter-spacing: 0.3px;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 28px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .meta-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(184,150,46,0.3);
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.75);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  .meta-pill strong {
+    color: var(--gold-light);
+  }
+
+  /* ═══ PROGRESS BAR ═══════════════════════════════════════════ */
+  .progress-bar-wrap {
+    background: var(--crimson-deep);
+    padding: 0 40px 20px;
+  }
+
+  .progress-bar-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .progress-track {
+    height: 3px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 2px;
+  }
+
+  /* ═══ MAIN LAYOUT ═════════════════════════════════════════════ */
+  .main-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 40px 80px;
+  }
+
+  /* ═══ SECTION DIVIDER ════════════════════════════════════════ */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 48px 0 28px;
+  }
+
+  .section-head:first-child { margin-top: 0; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3.5px;
+    color: var(--crimson);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .section-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ═══ QUESTION CARD ══════════════════════════════════════════ */
+  .question-card {
+    background: var(--warm-white);
+    border: 1px solid #E8DDD5;
+    border-left: 3px solid var(--crimson);
+    border-radius: 2px;
+    padding: 28px 30px 24px;
+    margin-bottom: 20px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+
+  .question-card:hover {
+    border-left-color: var(--crimson-soft);
+    box-shadow: 0 2px 20px rgba(139,26,43,0.06);
+  }
+
+  .question-card.answered-correct {
+    border-left-color: var(--correct);
+    background: var(--correct-bg);
+  }
+
+  .question-card.answered-wrong {
+    border-left-color: var(--wrong);
+    background: var(--wrong-bg);
+  }
+
+  .question-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--crimson);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .q-tag {
+    background: var(--crimson-pale);
+    color: var(--crimson-deep);
+    border-radius: 2px;
+    padding: 2px 7px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+
+  .question-text {
+    font-size: 19px;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-bottom: 22px;
+    letter-spacing: -0.2px;
+  }
+
+  .question-text .integral {
+    font-size: 22px;
+    color: var(--crimson-deep);
+    font-style: italic;
+  }
+
+  /* ═══ OPTIONS ════════════════════════════════════════════════ */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .main-wrap { padding: 32px 20px 60px; }
+    .header-inner { padding: 32px 24px 28px; }
+    .progress-bar-wrap { padding: 0 24px 16px; }
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--ivory);
+    border: 1.5px solid #E2D8CE;
+    border-radius: 3px;
+    padding: 13px 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s ease;
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 16px;
+    color: var(--ink-mid);
+    line-height: 1.4;
+    position: relative;
+    width: 100%;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--crimson);
+    background: var(--crimson-pale);
+    color: var(--crimson-deep);
+    transform: translateX(2px);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: #D4EDDA;
+    color: var(--correct);
+    font-weight: 600;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: #F8D7DA;
+    color: var(--wrong);
+    text-decoration: line-through;
+    opacity: 0.75;
+  }
+
+  .option-btn.reveal-correct {
+    border-color: var(--correct);
+    background: #D4EDDA;
+    color: var(--correct);
+    font-weight: 600;
+  }
+
+  .letter-badge {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(139,26,43,0.1);
+    border: 1px solid rgba(139,26,43,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--crimson);
+    font-weight: 400;
+    letter-spacing: 0;
+    margin-top: 1px;
+  }
+
+  .option-btn.correct .letter-badge {
+    background: rgba(26,107,46,0.15);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+
+  .option-btn.wrong .letter-badge {
+    background: rgba(139,26,43,0.1);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+
+  .option-btn.reveal-correct .letter-badge {
+    background: rgba(26,107,46,0.15);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+
+  /* ═══ FEEDBACK BADGE ═════════════════════════════════════════ */
+  .feedback-badge {
+    display: none;
+    margin-top: 16px;
+    padding: 10px 14px;
+    border-radius: 3px;
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  .feedback-badge.show { display: block; }
+  .feedback-badge.ok { background: #D4EDDA; color: var(--correct); border-left: 3px solid var(--correct); }
+  .feedback-badge.err { background: #F8D7DA; color: var(--wrong); border-left: 3px solid var(--wrong); }
+
+  /* ═══ SCORE PANEL ════════════════════════════════════════════ */
+  .score-panel {
+    display: none;
+    background: var(--crimson-deep);
+    border-radius: 4px;
+    padding: 48px 40px;
+    text-align: center;
+    margin-top: 56px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .score-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(184,150,46,0.15), transparent 60%);
+    pointer-events: none;
+  }
+
+  .score-panel.show { display: block; }
+
+  .score-ornament {
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--gold-light);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0.7;
+  }
+
+  .score-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    font-weight: 700;
+    color: var(--warm-white);
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+
+  .score-number span {
+    font-size: 36px;
+    color: var(--gold-light);
+    letter-spacing: 0;
+  }
+
+  .score-label {
+    font-size: 16px;
+    color: rgba(255,255,255,0.6);
+    font-style: italic;
+    margin-top: 8px;
+    margin-bottom: 28px;
+  }
+
+  .score-grade {
+    display: inline-block;
+    background: rgba(184,150,46,0.18);
+    border: 1px solid rgba(184,150,46,0.4);
+    border-radius: 4px;
+    padding: 10px 28px;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--gold-light);
+    letter-spacing: 1px;
+  }
+
+  .score-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .breakdown-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.45);
+    text-transform: uppercase;
+  }
+
+  .breakdown-item strong {
+    display: block;
+    font-size: 22px;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0;
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    margin-bottom: 2px;
+  }
+
+  .restart-btn {
+    margin-top: 36px;
+    background: transparent;
+    border: 1.5px solid rgba(184,150,46,0.5);
+    color: var(--gold-light);
+    font-family: 'Crimson Pro', serif;
+    font-size: 15px;
+    padding: 12px 36px;
+    border-radius: 3px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .restart-btn:hover {
+    background: rgba(184,150,46,0.12);
+    border-color: var(--gold-light);
+  }
+
+  /* ═══ SUBMIT BUTTON ══════════════════════════════════════════ */
+  .submit-wrap {
+    text-align: center;
+    margin-top: 52px;
+  }
+
+  .submit-btn {
+    background: var(--crimson-deep);
+    color: var(--warm-white);
+    border: none;
+    font-family: 'Crimson Pro', serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 16px 52px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .submit-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(184,150,46,0.15), transparent);
+    pointer-events: none;
+  }
+
+  .submit-btn:hover {
+    background: var(--crimson);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(92,14,27,0.3);
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ═══ DECORATIVE RULE ════════════════════════════════════════ */
+  .deco-rule {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 56px 0 0;
+  }
+
+  .deco-rule::before, .deco-rule::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  .deco-rule-icon {
+    color: var(--crimson);
+    font-size: 12px;
+    opacity: 0.5;
+  }
+
+  /* ═══ ANSWERED COUNTER (STICKY) ══════════════════════════════ */
+  .sticky-counter {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--crimson-deep);
+    border: 1px solid rgba(184,150,46,0.3);
+    border-radius: 4px;
+    padding: 10px 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 2px;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    pointer-events: none;
+  }
+
+  .sticky-counter strong {
+    color: var(--gold-light);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-border-top"></div>
+  <div class="header-ornament"></div>
+  <div class="header-inner">
+    <div class="eyebrow">Dirección General del Bachillerato · Campus Tlaquepaque</div>
+    <h1>Simulacro de <em>Cálculo Integral</em></h1>
+    <div class="header-subtitle">Unidad II — Integrales Indefinidas</div>
+    <div class="header-meta">
+      <div class="meta-pill"><strong>25</strong> reactivos</div>
+      <div class="meta-pill">Opción múltiple</div>
+      <div class="meta-pill">Regla de la potencia · Logarítmica · Constantes</div>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-inner">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label">
+        <span id="progressText">0 / 25 respondidas</span>
+        <span id="progressPct">0%</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="main-wrap" id="examWrap">
+
+  <!-- Questions injected by JS -->
+
+  <div class="deco-rule"><span class="deco-rule-icon">◆</span></div>
+
+  <div class="submit-wrap">
+    <button class="submit-btn" id="submitBtn" disabled onclick="submitExam()">
+      Calcular Resultado
+    </button>
+  </div>
+
+  <div class="score-panel" id="scorePanel">
+    <div class="score-ornament">Resultado Final</div>
+    <div class="score-number" id="scoreNum">0<span>/25</span></div>
+    <div class="score-label" id="scoreLabel">—</div>
+    <div class="score-grade" id="scoreGrade">—</div>
+    <div class="score-breakdown">
+      <div class="breakdown-item"><strong id="breakCorrect">0</strong>Correctas</div>
+      <div class="breakdown-item"><strong id="breakWrong">0</strong>Incorrectas</div>
+      <div class="breakdown-item"><strong id="breakPct">0%</strong>Porcentaje</div>
+    </div>
+    <div><button class="restart-btn" onclick="restartExam()">Reiniciar Examen</button></div>
+  </div>
+
+</div>
+
+<div class="sticky-counter" id="stickyCounter">
+  Respondidas: <strong id="stickyNum">0</strong> / 25
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// BANCO DE PREGUNTAS — 25 reactivos, 4 opciones c/u
+// ══════════════════════════════════════════════════════════════
+const questions = [
+  // SECCIÓN 1: Regla de la potencia básica
+  {
+    section: "Regla de la Potencia",
+    tag: "Potencia",
+    text: "∫ x³ dx =",
+    options: [
+      { label: "x⁴/4 + C", correct: true },
+      { label: "x⁴ + C", correct: false },
+      { label: "3x² + C", correct: false },
+      { label: "x³/3 + C", correct: false }
+    ],
+    feedback: "Aplicando la regla: xⁿ⁺¹/(n+1) con n=3 → x⁴/4 + C"
+  },
+  {
+    section: "Regla de la Potencia",
+    tag: "Potencia",
+    text: "∫ x⁶ df =",
+    options: [
+      { label: "f⁷/7 + C", correct: true },
+      { label: "6f⁵ + C", correct: false },
+      { label: "f⁶/6 + C", correct: false },
+      { label: "f⁸/8 + C", correct: false }
+    ],
+    feedback: "La variable de integración es f, con n=6 → f⁷/7 + C"
+  },
+  {
+    section: "Regla de la Potencia",
+    tag: "Potencia",
+    text: "∫ x⁷ dx =",
+    options: [
+      { label: "x⁸/8 + C", correct: true },
+      { label: "7x⁶ + C", correct: false },
+      { label: "x⁷/7 + C", correct: false },
+      { label: "x⁸ + C", correct: false }
+    ],
+    feedback: "n=7 → x^(7+1)/(7+1) = x⁸/8 + C"
+  },
+  {
+    section: "Regla de la Potencia",
+    tag: "Potencia",
+    text: "∫ t⁶ dt =",
+    options: [
+      { label: "t⁷/7 + C", correct: true },
+      { label: "6t⁵ + C", correct: false },
+      { label: "t⁶ + C", correct: false },
+      { label: "t⁸/8 + C", correct: false }
+    ],
+    feedback: "Aplica regla de la potencia con variable t, n=6 → t⁷/7 + C"
+  },
+  {
+    section: "Regla de la Potencia",
+    tag: "Potencia",
+    text: "∫ u² du =",
+    options: [
+      { label: "u³/3 + C", correct: true },
+      { label: "2u + C", correct: false },
+      { label: "u²/2 + C", correct: false },
+      { label: "2u³ + C", correct: false }
+    ],
+    feedback: "n=2 → u^(2+1)/(2+1) = u³/3 + C"
+  },
+  // SECCIÓN 2: Constantes
+  {
+    section: "Integral de Constante",
+    tag: "Constante",
+    text: "∫ 5 dx =",
+    options: [
+      { label: "5x + C", correct: true },
+      { label: "5 + C", correct: false },
+      { label: "5x²/2 + C", correct: false },
+      { label: "x + C", correct: false }
+    ],
+    feedback: "La integral de una constante k es kx + C"
+  },
+  {
+    section: "Integral de Constante",
+    tag: "Constante",
+    text: "∫ 3 du =",
+    options: [
+      { label: "3u + C", correct: true },
+      { label: "3 + C", correct: false },
+      { label: "u³ + C", correct: false },
+      { label: "3u²/2 + C", correct: false }
+    ],
+    feedback: "∫ k du = ku + C → 3u + C"
+  },
+  {
+    section: "Integral de Constante",
+    tag: "Constante",
+    text: "∫ 1 dx =",
+    options: [
+      { label: "x + C", correct: true },
+      { label: "0 + C", correct: false },
+      { label: "x²/2 + C", correct: false },
+      { label: "1/x + C", correct: false }
+    ],
+    feedback: "∫ 1 dx = x + C (constante k=1)"
+  },
+  // SECCIÓN 3: Exponentes negativos
+  {
+    section: "Exponentes Negativos",
+    tag: "Exp. Negativo",
+    text: "∫ x⁻³ dx =",
+    options: [
+      { label: "1/(−2x²) + C", correct: true },
+      { label: "−3x⁻⁴ + C", correct: false },
+      { label: "x⁻² + C", correct: false },
+      { label: "−x⁻² + C", correct: false }
+    ],
+    feedback: "n=−3 → x^(−2)/(−2) = 1/(−2x²) + C"
+  },
+  {
+    section: "Exponentes Negativos",
+    tag: "Exp. Negativo",
+    text: "∫ 3x⁻² dx =",
+    options: [
+      { label: "−3/x + C", correct: true },
+      { label: "3x⁻¹ + C", correct: false },
+      { label: "3/x² + C", correct: false },
+      { label: "−3x + C", correct: false }
+    ],
+    feedback: "3 · x^(−2+1)/(−2+1) = 3 · x⁻¹/(−1) = −3x⁻¹ = −3/x + C"
+  },
+  {
+    section: "Exponentes Negativos",
+    tag: "Exp. Negativo",
+    text: "∫ (1/x³) dx =",
+    options: [
+      { label: "−1/(2x²) + C", correct: true },
+      { label: "1/(2x²) + C", correct: false },
+      { label: "ln|x³| + C", correct: false },
+      { label: "−3/x⁴ + C", correct: false }
+    ],
+    feedback: "Reescribir como x⁻³ → x⁻²/(−2) = −1/(2x²) + C"
+  },
+  {
+    section: "Exponentes Negativos",
+    tag: "Exp. Negativo",
+    text: "∫ x⁻⁴ dx =",
+    options: [
+      { label: "−1/(3x³) + C", correct: true },
+      { label: "1/(3x³) + C", correct: false },
+      { label: "−4x⁻⁵ + C", correct: false },
+      { label: "x⁻³ + C", correct: false }
+    ],
+    feedback: "n=−4 → x^(−3)/(−3) = −1/(3x³) + C"
+  },
+  // SECCIÓN 4: Integral de 1/x
+  {
+    section: "Integral Logarítmica",
+    tag: "Logarítmica",
+    text: "∫ (1/x) dx =",
+    options: [
+      { label: "ln|x| + C", correct: true },
+      { label: "x⁻¹ + C", correct: false },
+      { label: "1/x² + C", correct: false },
+      { label: "e^x + C", correct: false }
+    ],
+    feedback: "Caso especial: n=−1 no puede usarse la regla de potencia. La integral es ln|x| + C"
+  },
+  {
+    section: "Integral Logarítmica",
+    tag: "Logarítmica",
+    text: "∫ (3/u) du =",
+    options: [
+      { label: "3 ln|u| + C", correct: true },
+      { label: "3/u² + C", correct: false },
+      { label: "ln|3u| + C", correct: false },
+      { label: "−3/u + C", correct: false }
+    ],
+    feedback: "3 ∫ (1/u) du = 3 ln|u| + C"
+  },
+  {
+    section: "Integral Logarítmica",
+    tag: "Logarítmica",
+    text: "∫ (3/2x) dx =",
+    options: [
+      { label: "(3/2) ln|x| + C", correct: true },
+      { label: "3 ln|2x| + C", correct: false },
+      { label: "(3/2x²) + C", correct: false },
+      { label: "ln|3/2x| + C", correct: false }
+    ],
+    feedback: "Sacar 3/2 como constante: (3/2) ∫ (1/x) dx = (3/2) ln|x| + C"
+  },
+  {
+    section: "Integral Logarítmica",
+    tag: "Logarítmica",
+    text: "∫ dt/t =",
+    options: [
+      { label: "ln|t| + C", correct: true },
+      { label: "t²/2 + C", correct: false },
+      { label: "1/t² + C", correct: false },
+      { label: "e^t + C", correct: false }
+    ],
+    feedback: "Equivalente a ∫ (1/t) dt = ln|t| + C"
+  },
+  // SECCIÓN 5: Coeficientes y combinaciones
+  {
+    section: "Con Coeficiente",
+    tag: "Coeficiente",
+    text: "∫ 5x⁴ dx =",
+    options: [
+      { label: "x⁵ + C", correct: true },
+      { label: "5x⁵/4 + C", correct: false },
+      { label: "20x³ + C", correct: false },
+      { label: "5x⁵ + C", correct: false }
+    ],
+    feedback: "5 · x^(4+1)/(4+1) = 5x⁵/5 = x⁵ + C"
+  },
+  {
+    section: "Con Coeficiente",
+    tag: "Coeficiente",
+    text: "∫ 9x² dx =",
+    options: [
+      { label: "3x³ + C", correct: true },
+      { label: "9x³ + C", correct: false },
+      { label: "18x + C", correct: false },
+      { label: "9x³/2 + C", correct: false }
+    ],
+    feedback: "9 · x³/3 = 3x³ + C"
+  },
+  {
+    section: "Con Coeficiente",
+    tag: "Coeficiente",
+    text: "∫ 4x dx =",
+    options: [
+      { label: "2x² + C", correct: true },
+      { label: "4x² + C", correct: false },
+      { label: "4 + C", correct: false },
+      { label: "4x²/4 + C", correct: false }
+    ],
+    feedback: "4 · x^(1+1)/(1+1) = 4x²/2 = 2x² + C"
+  },
+  // SECCIÓN 6: Exponentes fraccionarios
+  {
+    section: "Exponentes Fraccionarios",
+    tag: "Fraccionario",
+    text: "∫ x^(1/2) dx =",
+    options: [
+      { label: "(2/3)x^(3/2) + C", correct: true },
+      { label: "x^(1/2)/2 + C", correct: false },
+      { label: "(1/2)x^(3/2) + C", correct: false },
+      { label: "2x^(3/2) + C", correct: false }
+    ],
+    feedback: "n=1/2 → x^(3/2)/(3/2) = (2/3)x^(3/2) + C"
+  },
+  {
+    section: "Exponentes Fraccionarios",
+    tag: "Fraccionario",
+    text: "∫ x^(2/3) dx =",
+    options: [
+      { label: "(3/5)x^(5/3) + C", correct: true },
+      { label: "(2/3)x^(5/3) + C", correct: false },
+      { label: "x^(5/3) + C", correct: false },
+      { label: "(5/3)x^(5/3) + C", correct: false }
+    ],
+    feedback: "n=2/3 → 2/3+1 = 5/3; x^(5/3)/(5/3) = (3/5)x^(5/3) + C"
+  },
+  {
+    section: "Exponentes Fraccionarios",
+    tag: "Fraccionario",
+    text: "∫ x^(−1/3) dx =",
+    options: [
+      { label: "(3/2)x^(2/3) + C", correct: true },
+      { label: "x^(2/3) + C", correct: false },
+      { label: "(2/3)x^(2/3) + C", correct: false },
+      { label: "−(3/2)x^(−2/3) + C", correct: false }
+    ],
+    feedback: "n=−1/3 → −1/3+1 = 2/3; x^(2/3)/(2/3) = (3/2)x^(2/3) + C"
+  },
+  // SECCIÓN 7: Polinomios (combinadas)
+  {
+    section: "Integrales Combinadas",
+    tag: "Combinada",
+    text: "∫ (x⁴ − 5x⁵) dy =",
+    options: [
+      { label: "x⁵/5 − 5x⁶/6 + C", correct: true },
+      { label: "4x³ − 25x⁴ + C", correct: false },
+      { label: "x⁵ − x⁶ + C", correct: false },
+      { label: "x⁵/5 + 5x⁶/6 + C", correct: false }
+    ],
+    feedback: "Integrar término a término: x⁵/5 − 5x⁶/6 + C"
+  },
+  {
+    section: "Integrales Combinadas",
+    tag: "Combinada",
+    text: "∫ (x⁴/x²) dx = ∫ x² dx =",
+    options: [
+      { label: "x³/3 + C", correct: true },
+      { label: "x⁵/5 + C", correct: false },
+      { label: "x²/2 + C", correct: false },
+      { label: "2x + C", correct: false }
+    ],
+    feedback: "Simplificar primero: x⁴/x² = x². Luego ∫ x² dx = x³/3 + C"
+  },
+  {
+    section: "Integrales Combinadas",
+    tag: "Combinada",
+    text: "∫ (√3 / 2x) dx =",
+    options: [
+      { label: "(√3/2) ln|x| + C", correct: true },
+      { label: "√3 ln|2x| + C", correct: false },
+      { label: "(√3/2x²) + C", correct: false },
+      { label: "ln|√3x| + C", correct: false }
+    ],
+    feedback: "Sacar constante √3/2 fuera: (√3/2) ∫ (1/x) dx = (√3/2) ln|x| + C"
+  }
+];
+
+// ══════════════════════════════════════════════════════════════
+// SHUFFLE HELPER
+// ══════════════════════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let answered = 0;
+const selected = new Array(questions.length).fill(null);
+const letters = ['A', 'B', 'C', 'D'];
+let shuffledOptions = [];
+
+// ══════════════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════════════
+function buildExam() {
+  const wrap = document.getElementById('examWrap');
+  let currentSection = '';
+  let html = '';
+
+  questions.forEach((q, qi) => {
+    // Shuffle options for this question
+    const opts = shuffle(q.options);
+    shuffledOptions[qi] = opts;
+
+    if (q.section !== currentSection) {
+      currentSection = q.section;
+      html += `
+        <div class="section-head">
+          <span class="section-label">${q.section}</span>
+          <div class="section-rule"></div>
+        </div>`;
+    }
+
+    const optHtml = opts.map((opt, oi) => `
+      <button class="option-btn" id="opt-${qi}-${oi}"
+        onclick="selectOption(${qi}, ${oi})"
+        data-correct="${opt.correct}">
+        <span class="letter-badge">${letters[oi]}</span>
+        <span>${opt.label}</span>
+      </button>`).join('');
+
+    html += `
+      <div class="question-card" id="card-${qi}">
+        <div class="question-num">
+          <span>Reactivo ${qi + 1}</span>
+          <span class="q-tag">${q.tag}</span>
+        </div>
+        <div class="question-text">${q.text}</div>
+        <div class="options-grid">${optHtml}</div>
+        <div class="feedback-badge" id="fb-${qi}"></div>
+      </div>`;
+  });
+
+  // Insert before the deco-rule
+  const decoRule = wrap.querySelector('.deco-rule');
+  decoRule.insertAdjacentHTML('beforebegin', html);
+}
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTION
+// ══════════════════════════════════════════════════════════════
+function selectOption(qi, oi) {
+  if (selected[qi] !== null) return; // already answered
+
+  selected[qi] = oi;
+  answered++;
+  updateProgress();
+
+  const card = document.getElementById(`card-${qi}`);
+  const opts = shuffledOptions[qi];
+  const chosen = opts[oi];
+  const fb = document.getElementById(`fb-${qi}`);
+
+  // Disable all buttons for this question
+  for (let i = 0; i < 4; i++) {
+    const btn = document.getElementById(`opt-${qi}-${i}`);
+    if (btn) {
+      btn.disabled = true;
+      if (i === oi) {
+        btn.classList.add(chosen.correct ? 'correct' : 'wrong');
+      } else if (opts[i].correct && !chosen.correct) {
+        btn.classList.add('reveal-correct');
+      }
+    }
+  }
+
+  // Card color
+  card.classList.add(chosen.correct ? 'answered-correct' : 'answered-wrong');
+
+  // Feedback
+  fb.textContent = chosen.correct
+    ? `✓ Correcto. ${questions[qi].feedback}`
+    : `✗ Incorrecto. ${questions[qi].feedback}`;
+  fb.className = `feedback-badge show ${chosen.correct ? 'ok' : 'err'}`;
+
+  // Enable submit if all answered
+  if (answered === questions.length) {
+    document.getElementById('submitBtn').disabled = false;
+  }
+}
+
+function updateProgress() {
+  const pct = Math.round((answered / questions.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${answered} / ${questions.length} respondidas`;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('stickyNum').textContent = answered;
+}
+
+function submitExam() {
+  let correct = 0;
+  questions.forEach((q, qi) => {
+    if (selected[qi] !== null && shuffledOptions[qi][selected[qi]].correct) correct++;
+  });
+
+  const wrong = questions.length - correct;
+  const pct = Math.round((correct / questions.length) * 100);
+
+  let grade, label;
+  if (pct >= 90) { grade = 'Excelente'; label = 'Dominio sobresaliente del tema'; }
+  else if (pct >= 80) { grade = 'Muy Bien'; label = 'Buen manejo de integrales indefinidas'; }
+  else if (pct >= 70) { grade = 'Aprobado'; label = 'Comprensión aceptable, refuerza los casos especiales'; }
+  else if (pct >= 60) { grade = 'Suficiente'; label = 'Repasa exponentes negativos y fraccionarios'; }
+  else { grade = 'No Acreditado'; label = 'Se recomienda repasar la regla de la potencia desde el inicio'; }
+
+  document.getElementById('scoreNum').innerHTML = `${correct}<span>/${questions.length}</span>`;
+  document.getElementById('scoreLabel').textContent = label;
+  document.getElementById('scoreGrade').textContent = grade;
+  document.getElementById('breakCorrect').textContent = correct;
+  document.getElementById('breakWrong').textContent = wrong;
+  document.getElementById('breakPct').textContent = pct + '%';
+
+  const panel = document.getElementById('scorePanel');
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  document.getElementById('submitBtn').disabled = true;
+}
+
+function restartExam() {
+  location.reload();
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+buildExam();
+</script>
+</body>
+</html>
